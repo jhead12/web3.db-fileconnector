@@ -506,11 +506,20 @@ curl http://localhost:7008/health
 | `npm run ceramic:build`            | Build the Ceramic MCP app                                       |
 | `npm run ceramic:start`            | Start the Ceramic daemon (local network)                        |
 | `npm run ceramic:start:dev`        | Start the Ceramic daemon together with the Next.js dev server   |
+| `npm run ceramic:bridge`           | Run js-ceramic v6 on top of a running ceramic-one (port 7007; see below) |
+| `npm run models:deploy -- <dir>`   | Create every model definition (`*.json`) in `<dir>` on the configured node |
 | `npm run ceramic:start:dev:docker` | Start a Ceramic daemon container for local development          |
 | `npm run wheel:build`              | Run the interactive Ceramic/ComposeDB setup script (`server/wheel`) |
 | `npm run wheel:build:watch`        | Run the setup script with file watching                         |
 | `npm run ipfs:test`                | Test the IPFS connection against your local Kubo daemon         |
 | `npm run start:ganache`            | Start a local Ganache blockchain instance                        |
+
+**With ceramic-one:** OrbisDB creates models and follows its indexing feed through the js-ceramic
+`/api/v0` API, which ceramic-one doesn't serve. Until web3.db moves to `@ceramic-sdk`, run
+`npm run ceramic:bridge` (js-ceramic v6 storing events in ceramic-one) and set
+`configuration.ceramic.node` in `orbisdb-settings.json` to `http://localhost:7007`. `CERAMIC_NETWORK` must
+match ceramic-one's `--network` (default `inmemory`, where models vanish when ceramic-one restarts, so run
+`models:deploy` again).
 
 ### Security & Validation
 

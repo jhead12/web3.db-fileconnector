@@ -21,6 +21,7 @@ docker-compose.override.yml
 **.bak
 
 .orbisdb/
+.ceramic-bridge/
 .orbisdb-settings/
 .serverless/
 
