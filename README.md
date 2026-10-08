@@ -506,8 +506,10 @@ curl http://localhost:7008/health
 | `npm run ceramic:build`            | Build the Ceramic MCP app                                       |
 | `npm run ceramic:start`            | Start the Ceramic daemon (local network)                        |
 | `npm run ceramic:start:dev`        | Start the Ceramic daemon together with the Next.js dev server   |
+| `npm run stack:up`                 | Start IPFS, ceramic-one, the bridge and this server (health-checked), then `--models <dir>` / `--env <file>` |
+| `npm run stack:status` / `stack:down` | Check or stop the stack (`stack:down` leaves an IPFS / ceramic-one it didn't start) |
 | `npm run ceramic:bridge`           | Run js-ceramic v6 on top of a running ceramic-one (port 7007; see below) |
-| `npm run models:deploy -- <dir>`   | Create every model definition (`*.json`) in `<dir>` on the configured node |
+| `npm run models:deploy -- <dir>`   | Create every model definition (`*.json`) in `<dir>` on the configured node; `--env=<file>` writes the ids as `VITE_CERAMIC_<NAME>_MODEL` |
 | `npm run ceramic:start:dev:docker` | Start a Ceramic daemon container for local development          |
 | `npm run wheel:build`              | Run the interactive Ceramic/ComposeDB setup script (`server/wheel`) |
 | `npm run wheel:build:watch`        | Run the setup script with file watching                         |

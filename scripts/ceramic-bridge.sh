@@ -27,8 +27,11 @@ if ! curl -sf -m 3 "$ceramic_one/ceramic/liveness" >/dev/null; then
   echo "  ceramic-one daemon --network $network" >&2
   exit 1
 fi
-if ! command -v ceramic >/dev/null; then
-  echo "js-ceramic CLI not found. Install it with: npm i -g @ceramicnetwork/cli@6" >&2
+# @ceramicnetwork/cli is a dependency of this repo; fall back to a global install.
+ceramic_bin="$root/node_modules/.bin/ceramic"
+[ -x "$ceramic_bin" ] || ceramic_bin="$(command -v ceramic || true)"
+if [ -z "$ceramic_bin" ]; then
+  echo "js-ceramic CLI not found: run yarn install here (or npm i -g @ceramicnetwork/cli@6)" >&2
   exit 1
 fi
 
@@ -56,4 +59,4 @@ cat >"$dir/daemon.config.json" <<EOF
 EOF
 
 echo "js-ceramic bridge on :$port -> ceramic-one $ceramic_one (network: $network)"
-CERAMIC_RECON_MODE=true exec ceramic daemon --config "$dir/daemon.config.json" --port "$port"
+CERAMIC_RECON_MODE=true exec "$ceramic_bin" daemon --config "$dir/daemon.config.json" --port "$port"
