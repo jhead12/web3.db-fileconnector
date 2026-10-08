@@ -32,6 +32,9 @@ if ! command -v ceramic >/dev/null; then
   exit 1
 fi
 
+# An inmemory ceramic-one starts empty, so state from its last run (stream
+# state, feed position) would be stale: start clean.
+if [ "$network" = "inmemory" ]; then rm -rf "$dir/statestore" "$dir/indexing.sqlite"; fi
 mkdir -p "$dir/statestore"
 cat >"$dir/daemon.config.json" <<EOF
 {
