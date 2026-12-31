@@ -1239,3 +1239,19 @@ If you see these errors, check your database permissions:
 4. **Missing extensions**: Ensure vector extensions have proper permissions
 
 **📚 For detailed permission setup, see:** [`PostgreSQL-Permissions.md`](PostgreSQL-Permissions.md)
+
+## Private access with Tailscale
+
+The Docker ports listen on `127.0.0.1` only. To reach the stack from your other
+devices, install [Tailscale](https://tailscale.com/download) on this machine and
+on each device, sign in to the same tailnet, then run:
+
+```bash
+yarn tailnet:up        # web3.db at https://<machine>.<tailnet>.ts.net
+yarn tailnet:up --db   # also forwards Postgres on port 5432
+yarn tailnet:down
+```
+
+Some API routes require no login, so anyone on your tailnet can call them.
+Change the default Postgres password before using `--db`. To publish Docker ports
+on your whole network as before, set `BIND_ADDR=0.0.0.0`.
