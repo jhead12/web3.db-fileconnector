@@ -34,10 +34,10 @@ export const authenticateCeramic = async (
   // }
   let auth_type = localStorage.getItem("ceramic:auth_type");
   if (auth_type == "key") {
-    authenticateKeyDID(ceramic, compose);
+    await authenticateKeyDID(ceramic, compose);
   }
   if (auth_type == "eth") {
-    authenticateEthPKH(ceramic, compose);
+    await authenticateEthPKH(ceramic, compose);
   }
   localStorage.setItem("logged_in", "true");
 };
