@@ -36,7 +36,7 @@ const Home: NextPage = () => {
   const getProfile = async () => {
     console.log("ceramic.did: ", ceramic.did);
     if (ceramic.did !== undefined) {
-      const profile = await composeClient.executeQuery(`
+      const profile = await composeClient.executeQuery<any>(`
         query {
           viewer {
             id
@@ -63,11 +63,11 @@ const Home: NextPage = () => {
   };
 
   const getPosts = async () => {
-    console.log("basicProfile: ", profile?.data?.viewer?.basicProfile);
+    const viewerId = localStorage.getItem("viewer");
 
-    const following = await composeClient.executeQuery(`
+    const following = await composeClient.executeQuery<any>(`
       query {
-        node(id: "${profile?.data?.viewer?.id}") {
+        node(id: "${viewerId}") {
           ...on CeramicAccount {
             followingList(last:300) {
               edges {
@@ -97,7 +97,7 @@ const Home: NextPage = () => {
     `);
     console.log("Following: ", following?.data?.node?.followingList?.edges);
 
-    const explore = await composeClient.executeQuery(`
+    const explore = await composeClient.executeQuery<any>(`
       query {
         postsIndex(last:300) {
           edges {
@@ -124,9 +124,9 @@ const Home: NextPage = () => {
 
     if (following?.data?.node !== null) {
       console.log("Following: ", following);
-      following.data?.node?.followingList.edges.map((profile) => {
+      following.data?.node?.followingList.edges.map((profile: any) => {
         if (profile.node !== null) {
-          profile.node.profile.posts.edges.map((post) => {
+          profile.node.profile.posts.edges.map((post: any) => {
             if (post.node !== null) {
               posts.push({
                 author: {
@@ -148,7 +148,7 @@ const Home: NextPage = () => {
       });
       console.log("Explore: ", explore);
     } else {
-      explore.data?.postsIndex?.edges.map((post) => {
+      explore.data?.postsIndex?.edges.map((post: any) => {
         posts.push({
           author: {
             id: post.node.profile.id,
@@ -165,11 +165,15 @@ const Home: NextPage = () => {
         });
       });
     }
-    posts.sort((a, b) => new Date(b.created) - new Date(a.created));
+    // Newest first.
+    posts.sort(
+      (a, b) =>
+        new Date(b.post.created ?? 0).getTime() -
+        new Date(a.post.created ?? 0).getTime()
+    );
     console.log("Posts: ", posts);
-    // setPosts(posts?.reverse()); // reverse to get most recent msgs
     setIsLoading(false);
-    return posts.reverse();
+    return posts;
   };
 
   const refreshPosts = async () => {
@@ -199,8 +203,8 @@ const Home: NextPage = () => {
           <>
             <h2 className={styles.accentColor}>
               Please{" "}
-              <Link href={`/profile`}>
-                <a style={{ color: "white" }}>create a profile</a>
+              <Link href={`/profile`} style={{ color: "white" }}>
+                create a profile
               </Link>{" "}
               before posting.
             </h2>

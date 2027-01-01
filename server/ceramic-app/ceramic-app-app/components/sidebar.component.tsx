@@ -10,31 +10,23 @@ export const Sidebar = ({ name, username, id }: SidebarProps) => {
     <div className="sidebar">
       <div className="top">
         <div className="logoContainer">
-          <Image src={ceramicLogo} />
+          <Image src={ceramicLogo} alt="Ceramic" />
         </div>
         <Link href="/">
-          <a>
-            <FaHome /> Home
-          </a>
+          <FaHome /> Home
         </Link>
         <Link href={`/profile`}>
-          <a>
-            <FaUser /> Profile
-          </a>
+          <FaUser /> Profile
         </Link>
         <Link href="/explore">
-          <a>
-            <FaHashtag /> Explore
-          </a>
+          <FaHashtag /> Explore
         </Link>
       </div>
       <div className="bottom">
         {name !== undefined ? (
           <div className="you">
             <b>{name}</b> <br />
-            <Link href={`user/${id}`}>
-              <a>@{username}</a>
-            </Link>
+            <Link href={`user/${id}`}>@{username}</Link>
           </div>
         ) : (
           <></>

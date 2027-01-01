@@ -32,7 +32,7 @@ const MyApp = ({ Component, pageProps }: AppProps) => {
 
   const getProfile = async () => {
     if (ceramic.did !== undefined) {
-      const profile = await composeClient.executeQuery(`
+      const profile = await composeClient.executeQuery<any>(`
         query {
           viewer {
             id

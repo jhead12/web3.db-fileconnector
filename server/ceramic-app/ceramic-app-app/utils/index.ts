@@ -1,14 +1,10 @@
-import type { CeramicApi } from "@ceramicnetwork/common";
+import type { CeramicClient } from "@ceramicnetwork/http-client";
 import type { ComposeClient } from "@composedb/client";
 import { Ed25519Provider } from "key-did-provider-ed25519";
 import { getResolver } from "key-did-resolver";
 import { DID } from "dids";
 import { DIDSession } from "did-session";
 import { EthereumWebAuth, getAccountId } from "@didtools/pkh-ethereum";
-import { SolanaWebAuth, getAccountIdByNetwork } from "@didtools/pkh-solana";
-import { StreamID } from "@ceramicnetwork/streamid";
-import { ModelInstanceDocument } from "@composedb/types";
-import { makeCeramicDaemon } from "@ceramicnetwork/cli/lib/__tests__/make-ceramic-daemon";
 
 const DID_SEED_KEY = "ceramic:did_seed";
 
@@ -25,7 +21,7 @@ declare global {
  * @returns Promise<DID-Session> - The User's authenticated sesion.
  */
 export const authenticateCeramic = async (
-  ceramic: CeramicApi,
+  ceramic: CeramicClient,
   compose: ComposeClient
 ) => {
   let logged_in = localStorage.getItem("logged_in");
@@ -47,7 +43,7 @@ export const authenticateCeramic = async (
 };
 
 const authenticateKeyDID = async (
-  ceramic: CeramicApi,
+  ceramic: CeramicClient,
   compose: ComposeClient
 ) => {
   let seed_array: Uint8Array;
@@ -65,21 +61,21 @@ const authenticateKeyDID = async (
     seed_array = seed;
     console.log("Generated new seed: " + seed);
   } else {
-    let seed_json_value = localStorage.getItem(DID_SEED_KEY);
+    let seed_json_value = localStorage.getItem(DID_SEED_KEY)!;
     let seed_object = JSON.parse(seed_json_value);
     seed_array = seed_object;
     console.log("Found seed: " + seed_array);
   }
   const provider = new Ed25519Provider(seed_array);
-  const did = new DID({ provider, resolver: getResolver() });
+  const did = new DID({ provider, resolver: getResolver() as any });
   await did.authenticate();
-  ceramic.did = did;
+  ceramic.did = did as any;
   compose.setDID(did);
   return;
 };
 
 const authenticateEthPKH = async (
-  ceramic: CeramicApi,
+  ceramic: CeramicClient,
   compose: ComposeClient
 ) => {
   const sessionStr = localStorage.getItem("ceramic:eth_did"); // for production you will want a better place than localStorage for your sessions.
@@ -121,6 +117,6 @@ const authenticateEthPKH = async (
 
   // Set our Ceramic DID to be our session DID.
   compose.setDID(session.did);
-  ceramic.did = session.did;
+  ceramic.did = session.did as any;
   return;
 };

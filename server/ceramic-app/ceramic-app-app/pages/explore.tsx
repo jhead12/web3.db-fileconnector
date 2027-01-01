@@ -15,7 +15,7 @@ const ExplorePage: NextPage = () => {
   const [posts, setPosts] = useState<PostProps[] | []>([]);
 
   const explorePosts = async () => {
-    const res = await composeClient.executeQuery(`
+    const res = await composeClient.executeQuery<any>(`
       query {
         postsIndex (last:300) {
           edges {
@@ -36,7 +36,7 @@ const ExplorePage: NextPage = () => {
     `);
     const posts: PostProps[] = [];
 
-    res.data.postsIndex.edges.map((post) => {
+    res.data.postsIndex.edges.map((post: any) => {
       if (post.node) {
         posts.push({
           author: {
@@ -55,7 +55,8 @@ const ExplorePage: NextPage = () => {
     });
     posts.sort(
       (a, b) =>
-        new Date(b.post.created).getTime() - new Date(a.post.created).getTime()
+        new Date(b.post.created ?? 0).getTime() -
+        new Date(a.post.created ?? 0).getTime()
     );
     if (posts.length == 0) {
       if (!alerted) {
