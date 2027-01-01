@@ -19,8 +19,8 @@ export const Userform = () => {
   };
 
   const getProfile = async () => {
-    setLoading(true);
     if (ceramic.did !== undefined) {
+      setLoading(true);
       const profile = await composeClient.executeQuery<any>(`
         query {
           viewer {

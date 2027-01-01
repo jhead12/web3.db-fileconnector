@@ -45,6 +45,12 @@
       .logoContainer {
         margin: 30px 0 30px 5px;
         width: 180px;
+
+        // next/image no longer wraps the picture, so size it here.
+        img {
+          width: 100%;
+          height: auto;
+        }
       }
       a {
         font-size: 24px;

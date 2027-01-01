@@ -46,10 +46,16 @@ fi
 # disk, even on the inmemory network (which only means "no public peers").
 # To reset, stop the stack and delete both together with ceramic-one's store.
 mkdir -p "$dir/statestore"
+# Admin DIDs allowed to change what this node indexes, one per line, in a file
+# that stays on this machine. None by default.
+admins=""
+if [ -s "$dir/admin-dids" ]; then
+  admins="$(grep '^did:key:z' "$dir/admin-dids" | sed 's/.*/"&"/' | paste -sd, -)"
+fi
 cat >"$dir/daemon.config.json" <<EOF
 {
   "anchor": {},
-  "http-api": { "hostname": "$host", "cors-allowed-origins": ["$origins"], "admin-dids": [] },
+  "http-api": { "hostname": "$host", "cors-allowed-origins": ["$origins"], "admin-dids": [$admins] },
   "ipfs": { "mode": "remote", "host": "$ceramic_one" },
   "logger": { "log-level": 2, "log-to-files": false },
   "metrics": { "metrics-exporter-enabled": false },
