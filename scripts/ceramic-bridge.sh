@@ -13,6 +13,10 @@
 #   CERAMIC_ONE_URL  ceramic-one RPC [http://127.0.0.1:5101]
 #   CERAMIC_NETWORK  must match ceramic-one's --network [inmemory]
 #   BRIDGE_PORT      js-ceramic API port [7007]
+#   BRIDGE_HOST      address the API listens on [127.0.0.1]. The API has no
+#                    login for reads or writes: keep it on this computer.
+#   BRIDGE_ORIGINS   regex of the web pages allowed to call the API from a browser
+#                    [this computer's web3.db (7008) and client dev server (3001)]
 #   BRIDGE_DIR       config, state store and index [<repo>/.ceramic-bridge]
 set -euo pipefail
 
@@ -20,6 +24,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 ceramic_one="${CERAMIC_ONE_URL:-http://127.0.0.1:5101}"
 network="${CERAMIC_NETWORK:-inmemory}"
 port="${BRIDGE_PORT:-7007}"
+host="${BRIDGE_HOST:-127.0.0.1}"
+default_origins='^http://(localhost|127[.]0[.]0[.]1):(3001|7008)$'
+origins="${BRIDGE_ORIGINS:-$default_origins}"
 dir="${BRIDGE_DIR:-$root/.ceramic-bridge}"
 
 if ! curl -sf -m 3 "$ceramic_one/ceramic/liveness" >/dev/null; then
@@ -35,14 +42,14 @@ if [ -z "$ceramic_bin" ]; then
   exit 1
 fi
 
-# An inmemory ceramic-one starts empty, so state from its last run (stream
-# state, feed position) would be stale: start clean.
-if [ "$network" = "inmemory" ]; then rm -rf "$dir/statestore" "$dir/indexing.sqlite"; fi
+# Keep the state store and index between runs: ceramic-one keeps its events on
+# disk, even on the inmemory network (which only means "no public peers").
+# To reset, stop the stack and delete both together with ceramic-one's store.
 mkdir -p "$dir/statestore"
 cat >"$dir/daemon.config.json" <<EOF
 {
   "anchor": {},
-  "http-api": { "cors-allowed-origins": [".*"], "admin-dids": [] },
+  "http-api": { "hostname": "$host", "cors-allowed-origins": ["$origins"], "admin-dids": [] },
   "ipfs": { "mode": "remote", "host": "$ceramic_one" },
   "logger": { "log-level": 2, "log-to-files": false },
   "metrics": { "metrics-exporter-enabled": false },
@@ -58,5 +65,5 @@ cat >"$dir/daemon.config.json" <<EOF
 }
 EOF
 
-echo "js-ceramic bridge on :$port -> ceramic-one $ceramic_one (network: $network)"
+echo "js-ceramic bridge on $host:$port -> ceramic-one $ceramic_one (network: $network)"
 CERAMIC_RECON_MODE=true exec "$ceramic_bin" daemon --config "$dir/daemon.config.json" --port "$port"

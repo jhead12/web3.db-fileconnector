@@ -11,8 +11,7 @@
  * <prefix><MODEL_NAME>_MODEL=<id> in that env file (e.g. PlayerProfile ->
  * VITE_CERAMIC_PLAYER_PROFILE_MODEL), updating lines in place.
  *
- * Model ids depend on the network: on `inmemory` they are gone after
- * ceramic-one restarts, so deploy again then.
+ * Models are kept across restarts in ceramic-one's store (~/.ceramic-one).
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

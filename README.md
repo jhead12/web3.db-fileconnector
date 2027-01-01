@@ -520,8 +520,8 @@ curl http://localhost:7008/health
 `/api/v0` API, which ceramic-one doesn't serve. Until web3.db moves to `@ceramic-sdk`, run
 `npm run ceramic:bridge` (js-ceramic v6 storing events in ceramic-one) and set
 `configuration.ceramic.node` in `orbisdb-settings.json` to `http://localhost:7007`. `CERAMIC_NETWORK` must
-match ceramic-one's `--network` (default `inmemory`, where models vanish when ceramic-one restarts, so run
-`models:deploy` again).
+match ceramic-one's `--network` (default `inmemory`: no public peers, data still kept on disk in
+`~/.ceramic-one`).
 
 ### Security & Validation
 

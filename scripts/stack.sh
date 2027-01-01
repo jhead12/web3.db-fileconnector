@@ -14,6 +14,8 @@
 # web3.db server); an IPFS or ceramic-one you started yourself keeps running.
 #
 # Env: IPFS_BIN, CERAMIC_ONE_BIN, CERAMIC_NETWORK [inmemory], PORT [7008].
+# ceramic-one's peer port (4101) listens on this computer only. IPFS takes its
+# peer addresses from its own config (Addresses.Swarm).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -99,12 +101,13 @@ up() {
   local fresh_ceramic=0
   if healthy ceramic-one; then echo "  ceramic-one: already up"; else
     [ -n "$ceramic_one_bin" ] || { echo "ceramic-one not found: brew install ceramicnetwork/tap/ceramic-one, or set CERAMIC_ONE_BIN" >&2; exit 1; }
-    start ceramic-one "$ceramic_one_bin" daemon --network "$network"
+    start ceramic-one "$ceramic_one_bin" daemon --network "$network" \
+      --swarm-addresses /ip4/127.0.0.1/tcp/4101 --swarm-addresses /ip4/127.0.0.1/udp/4101/quic-v1
     wait_healthy ceramic-one 60
     fresh_ceramic=1
   fi
 
-  # A bridge left over from an earlier ceramic-one holds stale state: restart it.
+  # A bridge left over from an earlier ceramic-one has a dead feed: restart it.
   if [ "$fresh_ceramic" = 1 ] && [ -n "$(bridge_pids)" ]; then
     for pid in $(bridge_pids); do stop_pid bridge "$pid"; done
     sleep 2
