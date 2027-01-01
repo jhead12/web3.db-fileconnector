@@ -16,11 +16,13 @@ const UserProfile: NextPage = () => {
 
   const clients = useCeramicContext();
   const { ceramic, composeClient } = clients;
-  const [profile, setProfile] = useState<Author | {}>({});
-  const [posts, setPosts] = useState<Posts[] | []>([]);
+  const [profile, setProfile] = useState<
+    Partial<Author> & { description?: string }
+  >({});
+  const [posts, setPosts] = useState<Posts | undefined>();
 
   const getData = async () => {
-    const data = await composeClient.executeQuery(`
+    const data = await composeClient.executeQuery<any>(`
       query {
         node (id: "${id}") {
           ... on BasicProfile {
@@ -57,7 +59,7 @@ const UserProfile: NextPage = () => {
   // TODO: Add check to see if viewer is already following this account to
   //       prevent dupes
   const follow = async () => {
-    const follow = await composeClient.executeQuery(`
+    const follow = await composeClient.executeQuery<any>(`
       mutation {
         createFollowing(input: {
           content: {
@@ -125,7 +127,11 @@ const UserProfile: NextPage = () => {
               {posts.edges
                 .filter((post) => post.node !== null)
                 .map((post) => (
-                  <Post author={profile} post={post.node} key={post.node.id} />
+                  <Post
+                    author={profile as Author}
+                    post={post.node}
+                    key={post.node.id}
+                  />
                 ))}
             </div>
           ) : (

@@ -19,9 +19,9 @@ export const Userform = () => {
   };
 
   const getProfile = async () => {
-    setLoading(true);
     if (ceramic.did !== undefined) {
-      const profile = await composeClient.executeQuery(`
+      setLoading(true);
+      const profile = await composeClient.executeQuery<any>(`
         query {
           viewer {
             basicProfile {
@@ -44,7 +44,7 @@ export const Userform = () => {
   const updateProfile = async () => {
     setLoading(true);
     if (ceramic.did !== undefined) {
-      const update = await composeClient.executeQuery(`
+      const update = await composeClient.executeQuery<any>(`
         mutation {
           createBasicProfile(input: {
             content: {
@@ -71,7 +71,7 @@ export const Userform = () => {
       } else {
         alert("Updated profile.");
         setLoading(true);
-        const updatedProfile = await composeClient.executeQuery(`
+        const updatedProfile = await composeClient.executeQuery<any>(`
         query {
           viewer {
             basicProfile {
@@ -86,7 +86,7 @@ export const Userform = () => {
         }
       `);
         setProfile(updatedProfile?.data?.viewer?.basicProfile);
-        const followSelf = await composeClient.executeQuery(`
+        const followSelf = await composeClient.executeQuery<any>(`
         mutation {
           createFollowing(input: {
             content: {

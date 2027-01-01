@@ -11,10 +11,10 @@ const PostDetails: NextPage = () => {
   const clients = useCeramicContext();
   const { ceramic, composeClient } = clients;
 
-  const [postDetails, setPostDetails] = useState({});
+  const [postDetails, setPostDetails] = useState<{ id?: string; author?: object; post?: object }>({});
 
   const getPost = async () => {
-    const postDetails = await composeClient.executeQuery(`
+    const postDetails = await composeClient.executeQuery<any>(`
       query {
         node(id:"$${id}"){
           ...on Posts{

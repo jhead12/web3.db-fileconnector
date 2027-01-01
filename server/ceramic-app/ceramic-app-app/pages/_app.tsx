@@ -25,14 +25,23 @@ const MyApp = ({ Component, pageProps }: AppProps) => {
   const { ceramic, composeClient } = clients;
   const [profile, setProfile] = useState<Profile | undefined>();
 
+  // Pages load their data when they mount, which is before sign-in finishes.
+  // Changing the page's key after sign-in mounts it again.
+  const [signIns, setSignIns] = useState(0);
+
+  const onSignedIn = async () => {
+    await getProfile();
+    setSignIns((count) => count + 1);
+  };
+
   const handleLogin = async () => {
     await authenticateCeramic(ceramic, composeClient);
-    await getProfile();
+    await onSignedIn();
   };
 
   const getProfile = async () => {
     if (ceramic.did !== undefined) {
-      const profile = await composeClient.executeQuery(`
+      const profile = await composeClient.executeQuery<any>(`
         query {
           viewer {
             id
@@ -53,13 +62,12 @@ const MyApp = ({ Component, pageProps }: AppProps) => {
   useEffect(() => {
     if (localStorage.getItem("logged_in")) {
       handleLogin();
-      getProfile();
     }
   }, []);
 
   return (
     <div>
-      <AuthPrompt />
+      <AuthPrompt onSignedIn={onSignedIn} />
       <div className="container">
         <CeramicWrapper>
           <Sidebar
@@ -68,7 +76,7 @@ const MyApp = ({ Component, pageProps }: AppProps) => {
             id={profile?.id}
           />
           <div className="body">
-            <Component {...pageProps} ceramic />
+            <Component key={signIns} {...pageProps} ceramic />
             <Footer />
           </div>
         </CeramicWrapper>

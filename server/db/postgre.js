@@ -616,76 +616,39 @@ export default class Postgre {
               const variables = [];
               const params = [];
               if (filter) {
-                Object.entries(filter).forEach(([field, value], index) => {
+                // Columns keep their model's case (e.g. regionId), so quote them; number
+                // placeholders from params so multi-value filters don't shift the rest.
+                const col = (name) => `"${name.replace(/"/g, '""')}"`;
+                const next = (value) => {
+                  params.push(value);
+                  return `$${params.length}`;
+                };
+                const list = (values) => values.map(next).join(", ");
+                const suffixOps = [
+                  ["_eq", "="], ["_ne", "!="], ["_gte", ">="], ["_lte", "<="],
+                  ["_gt", ">"], ["_lt", "<"], ["_like", "LIKE"],
+                ];
+                Object.entries(filter).forEach(([field, value]) => {
+                  const base = (suffix) => field.slice(0, -suffix.length);
                   // Need to handle _near first as the input value is an array
                   if (field.endsWith("_near")) {
                     // Vector similarity query
-                    const field_name = field.replace("_near", "");
-                    variables.push(
-                      `${field_name} <=> $${index + 1} AS ${field_name}_simil`
-                    );
-                    params.push(`[${value.join(",")}]`);
-                  } else if (Array.isArray(value)) {
-                    whereClauses.push(
-                      `${field} IN (${value.map((v, i) => `$${index + i + 1}`).join(", ")})`
-                    );
-                    params.push(...value);
-                  } else if (field.endsWith("_eq")) {
-                    whereClauses.push(
-                      `${field.replace("_eq", "")} = $${index + 1}`
-                    );
-                    params.push(value);
-                  } else if (typeof value === "string" && value.includes("%")) {
-                    whereClauses.push(`${field} ILIKE $${index + 1}`);
-                    params.push(value);
-                  } else if (field.endsWith("_eq")) {
-                    whereClauses.push(
-                      `${field.replace("_eq", "")} = $${index + 1}`
-                    );
-                    params.push(value);
-                  } else if (field.endsWith("_ne")) {
-                    whereClauses.push(
-                      `${field.replace("_ne", "")} != $${index + 1}`
-                    );
-                    params.push(value);
-                  } else if (field.endsWith("_gt")) {
-                    whereClauses.push(
-                      `${field.replace("_gt", "")} > $${index + 1}`
-                    );
-                    params.push(value);
-                  } else if (field.endsWith("_lt")) {
-                    whereClauses.push(
-                      `${field.replace("_lt", "")} < $${index + 1}`
-                    );
-                    params.push(value);
-                  } else if (field.endsWith("_gte")) {
-                    whereClauses.push(
-                      `${field.replace("_gte", "")} >= $${index + 1}`
-                    );
-                    params.push(value);
-                  } else if (field.endsWith("_lte")) {
-                    whereClauses.push(
-                      `${field.replace("_lte", "")} <= $${index + 1}`
-                    );
-                    params.push(value);
-                  } else if (field.endsWith("_like")) {
-                    whereClauses.push(
-                      `${field.replace("_like", "")} LIKE $${index + 1}`
-                    );
-                    params.push(value);
-                  } else if (field.endsWith("_in")) {
-                    whereClauses.push(
-                      `${field.replace("_in", "")} IN (${value.map((v, i) => `$${index + i + 1}`).join(", ")})`
-                    );
-                    params.push(...value);
+                    const name = base("_near");
+                    variables.push(`${col(name)} <=> ${next(`[${value.join(",")}]`)} AS ${col(name + "_simil")}`);
                   } else if (field.endsWith("_nin")) {
-                    whereClauses.push(
-                      `${field.replace("_nin", "")} NOT IN (${value.map((v, i) => `$${index + i + 1}`).join(", ")})`
-                    );
-                    params.push(...value);
+                    whereClauses.push(`${col(base("_nin"))} NOT IN (${list(value)})`);
+                  } else if (field.endsWith("_in")) {
+                    whereClauses.push(`${col(base("_in"))} IN (${list(value)})`);
+                  } else if (Array.isArray(value)) {
+                    whereClauses.push(`${col(field)} IN (${list(value)})`);
+                  } else if (field.endsWith("_eq")) {
+                    whereClauses.push(`${col(base("_eq"))} = ${next(value)}`);
+                  } else if (typeof value === "string" && value.includes("%")) {
+                    whereClauses.push(`${col(field)} ILIKE ${next(value)}`);
                   } else {
-                    whereClauses.push(`${field} = $${index + 1}`);
-                    params.push(value);
+                    const op = suffixOps.find(([suffix]) => field.endsWith(suffix));
+                    if (op) whereClauses.push(`${col(base(op[0]))} ${op[1]} ${next(value)}`);
+                    else whereClauses.push(`${col(field)} = ${next(value)}`);
                   }
                 });
               }

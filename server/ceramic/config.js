@@ -69,8 +69,9 @@ export default class Ceramic {
 }
 
 // TODO: Make sure Ceramic node's URL is valid
+/** Ensure a trailing slash: the indexer appends paths like "api/v0/feed/..." to it. */
 function cleanNodeUrl(url) {
-  return url;
+  return url.endsWith("/") ? url : url + "/";
 }
 
 /** Model for OrbisDB contexts */

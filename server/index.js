@@ -17,7 +17,7 @@ import { dirname } from "path";
 import { cliColors } from "./utils/cliColors.js";
 
 // NextJS and its APIs
-import next from "next";
+import { createRequire } from "module";
 import buildNextApp from "../scripts/nextBuild.js";
 
 import IndexingService from "./indexing/index.js";
@@ -33,6 +33,12 @@ import { registerGraphQLRoute } from "./routes/graphql/index.js";
 /** Initialize dirname */
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+
+// Load Next.js from client/, which has its own React. The root copy would put two
+// Reacts in one render and every page would fail with "Invalid hook call".
+const next = createRequire(path.resolve(__dirname, "../client/package.json"))(
+  "next"
+);
 
 // Create an instance of the application using Next JS pointing to the front-end files located in the client folder
 const dev = process.env.NODE_ENV !== "production";

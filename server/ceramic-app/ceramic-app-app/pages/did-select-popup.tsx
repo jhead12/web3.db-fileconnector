@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { authenticateCeramic } from "../utils";
 import { useCeramicContext } from "../context";
 
-const AuthPrompt = () => {
+const AuthPrompt = ({ onSignedIn }: { onSignedIn?: () => void }) => {
   const [isVisible, setIsVisible] = useState(true);
   const clients = useCeramicContext();
   const { ceramic, composeClient } = clients;
@@ -18,17 +18,16 @@ const AuthPrompt = () => {
     }
   };
 
-  const handleKeyDid = () => {
-    localStorage.setItem("ceramic:auth_type", "key");
-    authenticateCeramic(ceramic, composeClient);
+  const signIn = async (type: "key" | "eth") => {
+    localStorage.setItem("ceramic:auth_type", type);
     setIsVisible(false);
+    await authenticateCeramic(ceramic, composeClient);
+    onSignedIn?.();
   };
 
-  const handleEthPkh = () => {
-    localStorage.setItem("ceramic:auth_type", "eth");
-    authenticateCeramic(ceramic, composeClient);
-    setIsVisible(false);
-  };
+  const handleKeyDid = () => signIn("key");
+
+  const handleEthPkh = () => signIn("eth");
 
   return (
     <div>

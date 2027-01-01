@@ -3,22 +3,23 @@ import Link from "next/link";
 import styles from "../styles/createPostForm.module.scss";
 
 import { useCeramicContext } from "../context";
+import { Profile } from "../types";
 
 interface CreatePostFormProps {
   refreshPosts: () => Promise<void>;
 }
 
-export const CreatePostForm = ({ refreshPosts }) => {
+export const CreatePostForm = ({ refreshPosts }: CreatePostFormProps) => {
   const clients = useCeramicContext();
   const { ceramic, composeClient } = clients;
 
-  const [profile, setProfile] = useState(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [newPost, setNewPost] = useState("");
   const [tag, setTag] = useState("");
 
   const createPost = async () => {
     if (ceramic.did !== undefined && profile && profile.name) {
-      const post = await composeClient.executeQuery(`
+      const post = await composeClient.executeQuery<any>(`
           mutation {
             createPosts(input: {
               content: {
@@ -50,7 +51,7 @@ export const CreatePostForm = ({ refreshPosts }) => {
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const profile = await composeClient.executeQuery(`
+      const profile = await composeClient.executeQuery<any>(`
         query {
           viewer {
             basicProfile {

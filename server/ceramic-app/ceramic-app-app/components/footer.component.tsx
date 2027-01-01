@@ -22,7 +22,7 @@ export const Footer = () => {
         </a>
       </div>
       <div>
-        <a
+        <Link
           href="/"
           onClick={() => {
             localStorage.removeItem("logged_in");
@@ -30,7 +30,7 @@ export const Footer = () => {
           }}
         >
           Logout
-        </a>
+        </Link>
       </div>
     </footer>
   );
