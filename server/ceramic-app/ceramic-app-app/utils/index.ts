@@ -63,14 +63,14 @@ const authenticateKeyDID = async (
   } else {
     let seed_json_value = localStorage.getItem(DID_SEED_KEY)!;
     let seed_object = JSON.parse(seed_json_value);
-    seed_array = seed_object;
+    seed_array = new Uint8Array(seed_object);
     console.log("Found seed: " + seed_array);
   }
   const provider = new Ed25519Provider(seed_array);
   const did = new DID({ provider, resolver: getResolver() as any });
   await did.authenticate();
   ceramic.did = did as any;
-  compose.setDID(did);
+  compose.setDID(did as any);
   return;
 };
 
@@ -116,7 +116,7 @@ const authenticateEthPKH = async (
   }
 
   // Set our Ceramic DID to be our session DID.
-  compose.setDID(session.did);
+  compose.setDID(session.did as any);
   ceramic.did = session.did as any;
   return;
 };
